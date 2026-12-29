@@ -9,14 +9,14 @@
     --bg:#f6f4ef; --surface:#ffffff; --ink:#1d2320; --muted:#6b726e; --line:#e3e0d8;
     --accent:#2f8a57; --accent-soft:#e3f2e8; --loss:#c2412d; --loss-soft:#fbe7e3;
     --track:#ece9e2; --destaque:#c77700;
-    --lib:#2c6fb3; --lib-soft:#e4eef8; --s-inv:#2c6fb3; --s-jur:#2f8a57;
+    --lib:#2c6fb3; --lib-soft:#e4eef8; --s-inv:#2c6fb3; --s-jur:#2f8a57; --s-sal:#c77700;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#141816; --surface:#1d2320; --ink:#eef1ee; --muted:#9aa39e; --line:#2c3430;
       --accent:#5cc189; --accent-soft:#1f3328; --loss:#ef7a66; --loss-soft:#3a2420;
       --track:#2a312d; --destaque:#f5b942;
-      --lib:#6aa6e0; --lib-soft:#1f2c3a; --s-inv:#4f8fd0; --s-jur:#3fa873;
+      --lib:#6aa6e0; --lib-soft:#1f2c3a; --s-inv:#4f8fd0; --s-jur:#3fa873; --s-sal:#d28e05;
     }
   }
   *{box-sizing:border-box}
@@ -264,8 +264,9 @@
   .lib-origem{font-size:12px}
   .lib-meta{font-size:clamp(22px,3.4vw,30px);margin:12px 0 0;white-space:nowrap}
   .lib-meta b{color:var(--cor);font-variant-numeric:tabular-nums}
-  .lib-campos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
-  @media (max-width:900px){ .lib-campos{grid-template-columns:repeat(2,1fr)} }
+  .lib-campos{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%}
+  @media (max-width:980px){ .lib-campos{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:560px){ .lib-campos{grid-template-columns:repeat(2,1fr)} }
   .lib-campos label{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
     text-align:left;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
   .lib-campos .cx{display:flex;align-items:baseline;gap:6px}
@@ -299,7 +300,7 @@
   .plot text.forte{fill:var(--ink);font-weight:700;font-size:12px}
   .plot .grade{stroke:var(--line);stroke-width:1}
   .plot .ref{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
-  .plot .b-inv{fill:var(--s-inv)} .plot .b-jur{fill:var(--s-jur)}
+  .plot .b-inv{fill:var(--s-inv)} .plot .b-jur{fill:var(--s-jur)} .plot .b-sal{fill:var(--s-sal)}
   .plot .foco{fill:var(--track);opacity:0}
   .plot .foco.on{opacity:.7}
   .dica-g{position:absolute;top:0;left:0;pointer-events:none;background:var(--surface);color:var(--ink);
@@ -440,6 +441,7 @@
       <label>Rendimento <span class="cx"><input id="libTaxa" inputmode="decimal" autocomplete="off"><span>%&nbsp;ao&nbsp;ano</span></span></label>
       <label>Aumento o aporte <span class="cx"><input id="libCresce" inputmode="decimal" autocomplete="off"><span>%&nbsp;por&nbsp;ano</span></span></label>
       <label>Salário mínimo <input id="libSm" inputmode="numeric" autocomplete="off"></label>
+      <label>Meu salário <input id="libSalario" inputmode="numeric" autocomplete="off"></label>
     </div>
 
     <div class="lib-opcoes so-liberdade">
@@ -500,6 +502,19 @@
   </section>
 
   <section class="grupo">
+    <h2>Salários pagos pelo rendimento de cada ano</h2>
+    <div class="painel graf">
+      <p class="graf-sub" id="libG3Sub"></p>
+      <div class="legenda-g">
+        <span><i style="background:var(--s-inv)"></i>Salários mínimos no ano</span>
+        <span><i style="background:var(--s-sal)"></i>Salários seus no ano</span>
+        <span><i class="traco"></i>12 salários</span>
+      </div>
+      <div class="plot" id="libG3" role="img" aria-label="Barras por ano com quantos salários mínimos e quantos salários seus o rendimento do ano paga"></div>
+    </div>
+  </section>
+
+  <section class="grupo">
     <h2>Prazo ou aporte: um define o outro</h2>
     <div class="prazos" id="libPrazos"></div>
   </section>
@@ -541,7 +556,7 @@ const PADRAO = {
             { nome:"Transporte", valor:300 } ],
   precos: { luz:180, internet:100, celular:60, mercado:800, viagem:3000, restaurante:150, cinema:60, gasolina:6.5 },
   // liberdade: despesa null = usa a soma das contas básicas
-  lib: { despesa:null, tenho:0, aporte:1000, cresce:0, sm:1621, infOn:false, inf:4.5, irOn:false, ir:15 }
+  lib: { despesa:null, tenho:0, aporte:1000, cresce:0, sm:1621, salario:null, infOn:false, inf:4.5, irOn:false, ir:15 }
 };
 const ITENS = [
   { id:"luz",      nome:"Conta de luz", ic:"💡", grupo:"obrigacoes", unidade:"mês" },
@@ -1207,14 +1222,14 @@ function libTaxa(inflacao = estado.lib.infOn){
 // mês a mês: o saldo rende, entra o aporte; o aporte sobe uma vez por ano
 function libSimular(o){
   let saldo = o.tenho, inv = o.tenho, ap = o.aporte;
-  let chegou = saldo >= o.meta ? 0 : null, virada = null;
+  let chegou = saldo >= o.meta ? 0 : null, virada = null, rend = 0;
   const anos = [];
   for (let m = 1; m <= o.meses; m++){
     const juros = saldo * o.rm;
     if (virada === null && ap > 0 && juros > ap) virada = m;
-    saldo += juros + ap; inv += ap;
+    saldo += juros + ap; inv += ap; rend += juros;
     if (chegou === null && saldo >= o.meta) chegou = m;
-    if (m % 12 === 0){ anos.push({ ano: m / 12, saldo, inv, juros: saldo - inv }); ap *= 1 + o.cresce; }
+    if (m % 12 === 0){ anos.push({ ano: m / 12, saldo, inv, juros: saldo - inv, rend }); rend = 0; ap *= 1 + o.cresce; }
   }
   return { anos, chegou, virada, fim: saldo };
 }
@@ -1235,7 +1250,7 @@ function barras(el, cfg){
   const n = cfg.rotulos.length;
   const W = Math.max(280, el.clientWidth), H = 280, mL = 56, mR = 6, mT = 24, mB = 24;
   const pw = W - mL - mR, ph = H - mT - mB;
-  const totais = cfg.rotulos.map((_, i) => cfg.series.reduce((s, se) => s + se.v[i], 0));
+  const totais = cfg.rotulos.map((_, i) => cfg.series.reduce((s, se) => cfg.agrupado ? Math.max(s, se.v[i]) : s + se.v[i], 0));
   let max = Math.max(...totais, 1e-9);
   const comRef = cfg.ref && cfg.ref.v <= max * 1.6;
   if (comRef) max = Math.max(max, cfg.ref.v);
@@ -1253,7 +1268,16 @@ function barras(el, cfg){
     const x = mL + banda * i + (banda - bw) / 2;
     p.push(`<rect class="foco" data-i="${i}" x="${mL + banda * i}" y="${mT}" width="${banda}" height="${ph}"/>`);
     let base = 0;
-    const vivos = cfg.series.filter(se => se.v[i] > 0);
+    if (cfg.agrupado){
+      // barras lado a lado, 2px entre elas
+      const k = cfg.series.length, g = Math.max(2, Math.min(16, (banda - 4 - 2 * (k - 1)) / k));
+      const x0 = mL + banda * i + (banda - g * k - 2 * (k - 1)) / 2;
+      cfg.series.forEach((se, j) => {
+        const yy = y(se.v[i]), h = y(0) - yy, xx = x0 + j * (g + 2), r = Math.min(4, g / 2, h);
+        if (h > 0) p.push(`<path class="${se.classe}" d="M${xx},${yy + h}V${yy + r}Q${xx},${yy} ${xx + r},${yy}H${xx + g - r}Q${xx + g},${yy} ${xx + g},${yy + r}V${yy + h}Z"/>`);
+      });
+    }
+    const vivos = cfg.agrupado ? [] : cfg.series.filter(se => se.v[i] > 0);
     vivos.forEach((se, k) => {
       const y0 = y(base), y1 = y(base + se.v[i]);
       base += se.v[i];
@@ -1296,12 +1320,12 @@ function barras(el, cfg){
 }
 
 /* ---------- campos ---------- */
-const $lib = { despesa:$("libDespesa"), tenho:$("libTenho"), aporte:$("libAporte"), sm:$("libSm"),
+const $lib = { salario:$("libSalario"), despesa:$("libDespesa"), tenho:$("libTenho"), aporte:$("libAporte"), sm:$("libSm"),
                taxa:$("libTaxa"), cresce:$("libCresce"), inf:$("libInf"), ir:$("libIr") };
-for (const k of ["despesa", "tenho", "aporte", "sm"]){
+for (const k of ["despesa", "tenho", "aporte", "sm", "salario"]){
   $lib[k].addEventListener("input", () => {
     const vazio = !$lib[k].value.replace(/\D/g, "");
-    estado.lib[k] = k === "despesa" && vazio ? null : soNumero($lib[k].value);
+    estado.lib[k] = (k === "despesa" || k === "salario") && vazio ? null : soNumero($lib[k].value);
     salvar(); atualizar();
   });
   $lib[k].addEventListener("blur", () => atualizar());
@@ -1320,6 +1344,7 @@ function libCampos(){
   if (livre($lib.tenho)) $lib.tenho.value = brl(l.tenho);
   if (livre($lib.aporte)) $lib.aporte.value = brl(l.aporte);
   if (livre($lib.sm)) $lib.sm.value = brl(l.sm);
+  if (livre($lib.salario)) $lib.salario.value = brl(l.salario ?? estado.bruto);
   if (livre($lib.taxa)) $lib.taxa.value = pct1(estado.taxa);
   if (livre($lib.cresce)) $lib.cresce.value = pct1(l.cresce);
   if (livre($lib.inf)) $lib.inf.value = pct1(l.inf);
@@ -1402,6 +1427,22 @@ function desenharLiberdade(){
       linha("", "Salários mínimos", fmtSal(sal[i])) + linha("", "Renda por mês", brl(Math.round(anos[i].saldo * rm))) + `</table>`
   });
 
+  // por ano: o rendimento do ano inteiro, em salários mínimos e no salário de quem usa
+  const salario = l.salario ?? estado.bruto;
+  const smAno = anos.map(a => a.rend / sm), meuAno = anos.map(a => salario ? a.rend / salario : 0);
+  $("libG3Sub").textContent =
+    `Quantos salários o rendimento do ano inteiro paga: salários mínimos (${brl(sm)}) e salários seus (${brl(salario)}). ` +
+    `Passou de 12, o rendimento pagou o ano todo.`;
+  barras($("libG3"), {
+    rotulos: rot, agrupado: true,
+    series: [ { classe: "b-inv", v: smAno }, { classe: "b-sal", v: meuAno } ],
+    ref: { v: 12, txt: "12 salários: o ano todo" },
+    fmtY: fmtSal,
+    dica: i => `<b>${rot[i]}</b> · ano ${anos[i].ano}<table>` +
+      linha("--s-inv", "Salários mínimos no ano", fmtSal(smAno[i])) + linha("--s-sal", "Salários seus no ano", fmtSal(meuAno[i])) +
+      `<tr class="tot"><td>Rendimento no ano</td><td>${brl(Math.round(anos[i].rend))}</td></tr></table>`
+  });
+
   // prazo × aporte
   const perto = chegou ? [5, 10, 15, 20, 25, 30].reduce((a, b) => Math.abs(b * 12 - chegou) < Math.abs(a * 12 - chegou) ? b : a) : 0;
   $("libPrazos").innerHTML = [5, 10, 15, 20, 25, 30].map(n => {
@@ -1451,8 +1492,8 @@ function desenharLiberdade(){
   $("libDicas").innerHTML = dicas.map(([t, txt]) => `<li><span class="t">${t}</span>${txt}</li>`).join("");
 
   // tabela
-  $("libTabela").innerHTML = `<thead><tr><th>Ano</th><th>Investido</th><th>Juros</th><th>Total</th><th>Renda por mês</th><th>Salários mínimos</th></tr></thead><tbody>` +
-    anos.map((a, i) => `<tr><td>${rot[i]}</td><td>${brl(Math.round(a.inv))}</td><td>${brl(Math.round(a.juros))}</td><td><b>${brl(Math.round(a.saldo))}</b></td><td>${brl(Math.round(a.saldo * rm))}</td><td>${fmtSal(sal[i])}</td></tr>`).join("") + `</tbody>`;
+  $("libTabela").innerHTML = `<thead><tr><th>Ano</th><th>Investido</th><th>Juros</th><th>Total</th><th>Renda por mês</th><th>Salários mínimos por mês</th><th>Rendimento no ano</th><th>Salários mínimos no ano</th><th>Salários seus no ano</th></tr></thead><tbody>` +
+    anos.map((a, i) => `<tr><td>${rot[i]}</td><td>${brl(Math.round(a.inv))}</td><td>${brl(Math.round(a.juros))}</td><td><b>${brl(Math.round(a.saldo))}</b></td><td>${brl(Math.round(a.saldo * rm))}</td><td>${fmtSal(sal[i])}</td><td>${brl(Math.round(a.rend))}</td><td>${fmtSal(smAno[i])}</td><td>${fmtSal(meuAno[i])}</td></tr>`).join("") + `</tbody>`;
 }
 
 
