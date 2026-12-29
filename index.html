@@ -9,12 +9,14 @@
     --bg:#f6f4ef; --surface:#ffffff; --ink:#1d2320; --muted:#6b726e; --line:#e3e0d8;
     --accent:#2f8a57; --accent-soft:#e3f2e8; --loss:#c2412d; --loss-soft:#fbe7e3;
     --track:#ece9e2; --destaque:#c77700;
+    --lib:#2c6fb3; --lib-soft:#e4eef8; --s-inv:#2c6fb3; --s-jur:#2f8a57;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#141816; --surface:#1d2320; --ink:#eef1ee; --muted:#9aa39e; --line:#2c3430;
       --accent:#5cc189; --accent-soft:#1f3328; --loss:#ef7a66; --loss-soft:#3a2420;
       --track:#2a312d; --destaque:#f5b942;
+      --lib:#6aa6e0; --lib-soft:#1f2c3a; --s-inv:#4f8fd0; --s-jur:#3fa873;
     }
   }
   *{box-sizing:border-box}
@@ -253,6 +255,80 @@
   .porhora small{grid-column:1/-1;font-size:12px;color:var(--muted)}
   .nota-regime{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.5}
 
+  /* liberdade financeira */
+  body.liberdade{--cor:var(--lib);--cor-soft:var(--lib-soft)}
+  body.liberdade .so-investir, body.liberdade .campo{display:none!important}
+  body:not(.liberdade) .so-liberdade{display:none!important}
+  .lib-topo{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(460px,100%)}
+  .lib-topo label, .lib-origem{font-size:14px;color:var(--muted);margin:0}
+  .lib-origem{font-size:12px}
+  .lib-meta{font-size:clamp(22px,3.4vw,30px);margin:12px 0 0;white-space:nowrap}
+  .lib-meta b{color:var(--cor);font-variant-numeric:tabular-nums}
+  .lib-campos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}
+  @media (max-width:900px){ .lib-campos{grid-template-columns:repeat(2,1fr)} }
+  .lib-campos label{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
+    text-align:left;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .lib-campos .cx{display:flex;align-items:baseline;gap:6px}
+  .lib-campos input{font:inherit;font-size:20px;font-weight:700;color:var(--ink);background:none;border:0;
+    border-bottom:2px solid var(--line);width:100%;min-width:0;padding:2px 0;outline:none;font-variant-numeric:tabular-nums}
+  .lib-campos input:focus{border-color:var(--cor)}
+  .lib-opcoes{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted)}
+  .lib-opcoes label{display:flex;align-items:center;gap:6px}
+  .lib-opcoes input[type=checkbox]{accent-color:var(--cor);width:16px;height:16px;margin:0}
+  .lib-opcoes input:not([type=checkbox]){width:52px;font:inherit;text-align:center;border:1px solid var(--line);
+    border-radius:6px;background:var(--surface);color:var(--ink);padding:3px}
+  .lib-manchete{font-size:clamp(20px,3vw,28px);margin:8px 0 0;max-width:26em;text-wrap:balance}
+  .lib-manchete b{color:var(--cor)}
+  .lib-marcos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+  @media (max-width:700px){ .lib-marcos{grid-template-columns:repeat(2,1fr)} }
+  .marco{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
+  .marco .pct{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+  .marco .qd{font-size:22px;font-weight:700;line-height:1.2}
+  .marco .det{font-size:12px;color:var(--muted)}
+  .marco .barra{height:5px;border-radius:3px;background:var(--track);overflow:hidden;margin:6px 0}
+  .marco .barra i{display:block;height:100%;background:var(--cor)}
+  .graf{padding:18px}
+  .graf-sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .legenda-g{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .legenda-g span{display:inline-flex;align-items:center;gap:6px}
+  .legenda-g i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .legenda-g i.traco{height:0;width:18px;border-radius:0;border-top:2px dashed var(--muted)}
+  .plot{position:relative;width:100%;touch-action:pan-y}
+  .plot svg{display:block;width:100%;overflow:visible}
+  .plot text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .plot text.forte{fill:var(--ink);font-weight:700;font-size:12px}
+  .plot .grade{stroke:var(--line);stroke-width:1}
+  .plot .ref{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+  .plot .b-inv{fill:var(--s-inv)} .plot .b-jur{fill:var(--s-jur)}
+  .plot .foco{fill:var(--track);opacity:0}
+  .plot .foco.on{opacity:.7}
+  .dica-g{position:absolute;top:0;left:0;pointer-events:none;background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap;
+    box-shadow:0 6px 20px rgba(0,0,0,.14);text-align:left;z-index:2}
+  .dica-g table{border-collapse:collapse;margin-top:4px}
+  .dica-g td{padding:1px 0}
+  .dica-g td:last-child{text-align:right;padding-left:16px;font-variant-numeric:tabular-nums;font-weight:600}
+  .dica-g i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px}
+  .dica-g .tot td{border-top:1px solid var(--line);padding-top:3px;font-weight:700}
+  .prazos{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media (max-width:820px){ .prazos{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:440px){ .prazos{grid-template-columns:repeat(2,1fr)} }
+  .prazo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .prazo .a{font-size:13px;color:var(--muted)}
+  .prazo .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .prazo .m{font-size:12px;color:var(--muted)}
+  .dicas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:700px){ .dicas{grid-template-columns:1fr} }
+  .dicas li{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--cor);
+    border-radius:12px;padding:14px 16px;font-size:15px}
+  .dicas li b{font-variant-numeric:tabular-nums}
+  .dicas .t{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .lib-tabela{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .lib-tabela th,.lib-tabela td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .lib-tabela th{color:var(--muted);font-weight:600}
+  .lib-tabela th:first-child,.lib-tabela td:first-child{text-align:left}
+  .rolagem{overflow-x:auto}
+
   [hidden]{display:none!important}
 </style>
 </head>
@@ -262,6 +338,7 @@
     <div class="abas" role="group" aria-label="Modo">
       <button type="button" data-modo="investir" aria-pressed="true">Investir</button>
       <button type="button" data-modo="gastar" aria-pressed="false">Gastar</button>
+      <button type="button" data-modo="liberdade" aria-pressed="false">Liberdade</button>
     </div>
 
     <div class="campo">
@@ -349,6 +426,30 @@
       </details>
     </div>
 
+    <div class="lib-topo so-liberdade">
+      <label for="libDespesa">Quero viver com, por mês</label>
+      <input id="libDespesa" class="valor" inputmode="numeric" autocomplete="off">
+      <p class="lib-origem" id="libOrigem"></p>
+      <p class="lib-meta">Preciso juntar <b id="libMeta"></b></p>
+      <p class="nota" id="libMetaNota" style="margin:0"></p>
+    </div>
+
+    <div class="lib-campos so-liberdade">
+      <label>Já tenho investido <input id="libTenho" inputmode="numeric" autocomplete="off"></label>
+      <label>Invisto por mês <input id="libAporte" inputmode="numeric" autocomplete="off"></label>
+      <label>Rendimento <span class="cx"><input id="libTaxa" inputmode="decimal" autocomplete="off"><span>%&nbsp;ao&nbsp;ano</span></span></label>
+      <label>Aumento o aporte <span class="cx"><input id="libCresce" inputmode="decimal" autocomplete="off"><span>%&nbsp;por&nbsp;ano</span></span></label>
+      <label>Salário mínimo <input id="libSm" inputmode="numeric" autocomplete="off"></label>
+    </div>
+
+    <div class="lib-opcoes so-liberdade">
+      <label><input type="checkbox" id="libInfOn"> Descontar inflação de <input id="libInf" inputmode="decimal" aria-label="Inflação ao ano"> % ao ano</label>
+      <label><input type="checkbox" id="libIrOn"> Descontar imposto de <input id="libIr" inputmode="decimal" aria-label="Imposto sobre o rendimento"> % do rendimento</label>
+    </div>
+
+    <p class="lib-manchete so-liberdade" id="libManchete" aria-live="polite"></p>
+    <div class="lib-marcos so-liberdade" id="libMarcos"></div>
+
     <div class="controles so-investir">
       <div class="ctl">
         <div class="topo-ctl"><span class="nome" id="rotuloAporte">Guardar todo mês</span><span class="num" id="aporteNum"></span></div>
@@ -377,6 +478,45 @@
     <div class="linha lazer" id="lazer"></div>
   </section>
 
+  <div id="libCorpo" class="so-liberdade">
+  <section class="grupo">
+    <h2>Investido, juros e total, ano a ano</h2>
+    <div class="painel graf">
+      <div class="legenda-g">
+        <span><i style="background:var(--s-inv)"></i>Investido (saiu do seu bolso)</span>
+        <span><i style="background:var(--s-jur)"></i>Juros</span>
+        <span><i class="traco"></i>Meta</span>
+      </div>
+      <div class="plot" id="libG1" role="img" aria-label="Barras por ano com o valor investido, os juros e o total"></div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <h2>Salários mínimos conquistados</h2>
+    <div class="painel graf">
+      <p class="graf-sub" id="libG2Sub"></p>
+      <div class="plot" id="libG2" role="img" aria-label="Barras por ano com quantos salários mínimos o rendimento paga por mês"></div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <h2>Prazo ou aporte: um define o outro</h2>
+    <div class="prazos" id="libPrazos"></div>
+  </section>
+
+  <section class="grupo">
+    <h2>Dicas para chegar antes</h2>
+    <ul class="dicas" id="libDicas"></ul>
+  </section>
+
+  <details class="conta-completa">
+    <summary>Ver os números ano a ano</summary>
+    <div class="painel rolagem"><table class="lib-tabela" id="libTabela"></table></div>
+  </details>
+  </div>
+
+  <p class="rodape so-liberdade">Simulação matemática com taxa constante, não é recomendação de investimento. O que você muda fica salvo neste navegador.</p>
+
   <p class="rodape so-investir">Os preços dos cartões são médias de hoje e podem ser editados. O que você muda fica salvo neste navegador.</p>
 </main>
 
@@ -399,7 +539,9 @@ const PADRAO = {
   contas: [ { nome:"Aluguel", valor:1500 }, { nome:"Água", valor:80 }, { nome:"Luz", valor:180 },
             { nome:"Internet", valor:100 }, { nome:"Celular", valor:60 }, { nome:"Mercado", valor:800 },
             { nome:"Transporte", valor:300 } ],
-  precos: { luz:180, internet:100, celular:60, mercado:800, viagem:3000, restaurante:150, cinema:60, gasolina:6.5 }
+  precos: { luz:180, internet:100, celular:60, mercado:800, viagem:3000, restaurante:150, cinema:60, gasolina:6.5 },
+  // liberdade: despesa null = usa a soma das contas básicas
+  lib: { despesa:null, tenho:0, aporte:1000, cresce:0, sm:1621, infOn:false, inf:4.5, irOn:false, ir:15 }
 };
 const ITENS = [
   { id:"luz",      nome:"Conta de luz", ic:"💡", grupo:"obrigacoes", unidade:"mês" },
@@ -421,7 +563,8 @@ let estado = structuredClone(PADRAO);
 try {
   const salvo = JSON.parse(localStorage.getItem(CHAVE) || "null");
   if (salvo) estado = { ...estado, ...salvo, precos: { ...PADRAO.precos, ...(salvo.precos||{}) },
-                        horas: { ...PADRAO.horas, ...(salvo.horas||{}) } };
+                        horas: { ...PADRAO.horas, ...(salvo.horas||{}) },
+                        lib: { ...PADRAO.lib, ...(salvo.lib||{}) } };
 } catch(e) {}
 function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch(e) {} }
 
@@ -573,6 +716,7 @@ function atualizar(){
   const gastar = estado.modo === "gastar";
   const N = estado.anos;
   document.body.classList.toggle("gastar", gastar);
+  document.body.classList.toggle("liberdade", estado.modo === "liberdade");
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === estado.modo));
   $("rotulo").textContent = gastar ? "Quanto você vai gastar?" : "Quanto você vai investir?";
   $("rotuloAporte").textContent = gastar ? "Gasto que se repete todo mês" : "Guardar todo mês";
@@ -581,6 +725,7 @@ function atualizar(){
   $oque.hidden = !gastar;
 
   if (gastar){ desenharEscolha(); return; }
+  if (estado.modo === "liberdade"){ desenharLiberdade(); return; }
 
   const c = calcular();
   const manchete = $("manchete"), nota = $("nota");
@@ -1034,7 +1179,282 @@ function caber(el){
   el.style.fontSize = t + "px";
   while (el.scrollWidth > el.clientWidth && t > 11){ t -= 1; el.style.fontSize = t + "px"; }
 }
-window.addEventListener("resize", () => caber($("manchete")));
+window.addEventListener("resize", () => { caber($("manchete")); if (estado.modo === "liberdade") desenharLiberdade(); });
+
+/* ---------- liberdade financeira ---------- */
+const somaContas = () => estado.contas.reduce((s, c) => s + (c.valor || 0), 0);
+const libDespesa = () => estado.lib.despesa ?? somaContas();
+const pct1 = n => String(n).replace(".", ",");
+const anoEm = meses => { const d = new Date(); d.setMonth(d.getMonth() + meses); return d.getFullYear(); };
+
+// valores grandes em poucas letras: R$ 2,12 mi, R$ 530 mil
+function curto(n){
+  const a = Math.abs(n);
+  if (a >= 1e6) return "R$ " + (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: a >= 1e7 ? 1 : 2 }) + " mi";
+  if (a >= 1e4) return "R$ " + Math.round(n / 1e3).toLocaleString("pt-BR") + " mil";
+  return brl(Math.round(n));
+}
+
+// taxa usada na conta: tira o imposto e a inflação, se marcados
+function libTaxa(inflacao = estado.lib.infOn){
+  const l = estado.lib;
+  let r = estado.taxa / 100;
+  if (l.irOn) r *= 1 - l.ir / 100;
+  if (inflacao) r = (1 + r) / (1 + l.inf / 100) - 1;
+  return (1 + r) ** (1/12) - 1;
+}
+
+// mês a mês: o saldo rende, entra o aporte; o aporte sobe uma vez por ano
+function libSimular(o){
+  let saldo = o.tenho, inv = o.tenho, ap = o.aporte;
+  let chegou = saldo >= o.meta ? 0 : null, virada = null;
+  const anos = [];
+  for (let m = 1; m <= o.meses; m++){
+    const juros = saldo * o.rm;
+    if (virada === null && ap > 0 && juros > ap) virada = m;
+    saldo += juros + ap; inv += ap;
+    if (chegou === null && saldo >= o.meta) chegou = m;
+    if (m % 12 === 0){ anos.push({ ano: m / 12, saldo, inv, juros: saldo - inv }); ap *= 1 + o.cresce; }
+  }
+  return { anos, chegou, virada, fim: saldo };
+}
+// aporte inicial que fecha a meta em n meses (o saldo final é linear no aporte)
+function libAporteNecessario(o, n){
+  const s0 = libSimular({ ...o, aporte: 0, meses: n }).fim;
+  const s1 = libSimular({ ...o, aporte: 1, meses: n }).fim;
+  return Math.max(0, (o.meta - s0) / (s1 - s0));
+}
+
+/* ---------- gráfico de barras (SVG) ---------- */
+function passoRedondo(x){
+  const p = 10 ** Math.floor(Math.log10(x)), f = x / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+// cfg: { rotulos:[], series:[{classe, v:[]}], ref:{v, txt}, fmtY, ultimo, dica(i) }
+function barras(el, cfg){
+  const n = cfg.rotulos.length;
+  const W = Math.max(280, el.clientWidth), H = 280, mL = 56, mR = 6, mT = 24, mB = 24;
+  const pw = W - mL - mR, ph = H - mT - mB;
+  const totais = cfg.rotulos.map((_, i) => cfg.series.reduce((s, se) => s + se.v[i], 0));
+  let max = Math.max(...totais, 1e-9);
+  const comRef = cfg.ref && cfg.ref.v <= max * 1.6;
+  if (comRef) max = Math.max(max, cfg.ref.v);
+  const passo = passoRedondo(max / 5);
+  const topo = Math.ceil(max / passo - 1e-9) * passo;
+  const y = v => mT + ph - v / topo * ph;
+  const banda = pw / n, bw = Math.max(2, Math.min(30, banda - 2));
+  const p = [];
+  for (let t = 0; t <= topo + passo / 2; t += passo){
+    p.push(`<line class="grade" x1="${mL}" x2="${W - mR}" y1="${y(t)}" y2="${y(t)}"/>`);
+    p.push(`<text x="${mL - 8}" y="${y(t) + 4}" text-anchor="end">${cfg.fmtY(t)}</text>`);
+  }
+  const cada = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 46))));
+  for (let i = 0; i < n; i++){
+    const x = mL + banda * i + (banda - bw) / 2;
+    p.push(`<rect class="foco" data-i="${i}" x="${mL + banda * i}" y="${mT}" width="${banda}" height="${ph}"/>`);
+    let base = 0;
+    const vivos = cfg.series.filter(se => se.v[i] > 0);
+    vivos.forEach((se, k) => {
+      const y0 = y(base), y1 = y(base + se.v[i]);
+      base += se.v[i];
+      const ultimo = k === vivos.length - 1;
+      // 2px da cor do fundo entre os pedaços empilhados
+      const h = Math.max(0, y0 - y1 - (ultimo || y0 - y1 < 4 ? 0 : 2)), yy = y0 - h;
+      if (h <= 0) return;
+      if (!ultimo){ p.push(`<rect class="${se.classe}" x="${x}" y="${yy}" width="${bw}" height="${h}"/>`); return; }
+      const r = Math.min(4, bw / 2, h);
+      p.push(`<path class="${se.classe}" d="M${x},${yy + h}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${yy + h}Z"/>`);
+    });
+    if ((n - 1 - i) % cada === 0)
+      p.push(`<text x="${mL + banda * (i + .5)}" y="${H - 6}" text-anchor="middle">${cfg.rotulos[i]}</text>`);
+  }
+  if (comRef){
+    p.push(`<line class="ref" x1="${mL}" x2="${W - mR}" y1="${y(cfg.ref.v)}" y2="${y(cfg.ref.v)}"/>`);
+    p.push(`<text x="${mL + 6}" y="${y(cfg.ref.v) - 6}">${cfg.ref.txt}</text>`);
+  }
+  if (cfg.ultimo)
+    p.push(`<text class="forte" x="${W - mR}" y="${y(totais[n - 1]) - 7}" text-anchor="end">${cfg.ultimo}</text>`);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">${p.join("")}</svg><div class="dica-g" hidden></div>`;
+
+  const dica = el.querySelector(".dica-g"), focos = el.querySelectorAll(".foco");
+  let atual = -1;
+  const sair = () => { dica.hidden = true; if (atual >= 0) focos[atual].classList.remove("on"); atual = -1; };
+  const mover = ev => {
+    const cx = ev.clientX - el.getBoundingClientRect().left;
+    const i = Math.floor((cx - mL) / banda);
+    if (i < 0 || i >= n){ sair(); return; }
+    if (i !== atual){
+      if (atual >= 0) focos[atual].classList.remove("on");
+      focos[i].classList.add("on"); atual = i;
+      dica.innerHTML = cfg.dica(i); dica.hidden = false;
+    }
+    const lw = dica.offsetWidth, centro = mL + banda * (i + .5);
+    const esq = centro + banda / 2 + 10 + lw > W ? centro - banda / 2 - 10 - lw : centro + banda / 2 + 10;
+    dica.style.transform = `translate(${Math.max(0, esq)}px, ${mT}px)`;
+  };
+  el.onpointermove = mover; el.onpointerdown = mover; el.onpointerleave = sair;
+}
+
+/* ---------- campos ---------- */
+const $lib = { despesa:$("libDespesa"), tenho:$("libTenho"), aporte:$("libAporte"), sm:$("libSm"),
+               taxa:$("libTaxa"), cresce:$("libCresce"), inf:$("libInf"), ir:$("libIr") };
+for (const k of ["despesa", "tenho", "aporte", "sm"]){
+  $lib[k].addEventListener("input", () => {
+    const vazio = !$lib[k].value.replace(/\D/g, "");
+    estado.lib[k] = k === "despesa" && vazio ? null : soNumero($lib[k].value);
+    salvar(); atualizar();
+  });
+  $lib[k].addEventListener("blur", () => atualizar());
+}
+for (const k of ["cresce", "inf", "ir"])
+  $lib[k].addEventListener("input", () => { estado.lib[k] = Math.min(100, Math.max(0, numDec($lib[k].value))); salvar(); atualizar(); });
+$lib.taxa.addEventListener("input", () => { estado.taxa = numDec($lib.taxa.value); $taxa.value = $lib.taxa.value; salvar(); atualizar(); });
+for (const k of ["infOn", "irOn"]){
+  const cx = $(k === "infOn" ? "libInfOn" : "libIrOn");
+  cx.checked = estado.lib[k];
+  cx.addEventListener("change", () => { estado.lib[k] = cx.checked; salvar(); atualizar(); });
+}
+function libCampos(){
+  const l = estado.lib, livre = el => document.activeElement !== el;
+  if (livre($lib.despesa)) $lib.despesa.value = brl(libDespesa());
+  if (livre($lib.tenho)) $lib.tenho.value = brl(l.tenho);
+  if (livre($lib.aporte)) $lib.aporte.value = brl(l.aporte);
+  if (livre($lib.sm)) $lib.sm.value = brl(l.sm);
+  if (livre($lib.taxa)) $lib.taxa.value = pct1(estado.taxa);
+  if (livre($lib.cresce)) $lib.cresce.value = pct1(l.cresce);
+  if (livre($lib.inf)) $lib.inf.value = pct1(l.inf);
+  if (livre($lib.ir)) $lib.ir.value = pct1(l.ir);
+}
+
+/* ---------- desenha ---------- */
+function desenharLiberdade(){
+  const l = estado.lib, desp = libDespesa(), rm = libTaxa();
+  libCampos();
+  $("libOrigem").textContent = l.despesa == null ? "É a soma das suas contas básicas. Troque pelo seu custo de vida." : "";
+  const corpo = $("libCorpo"), manchete = $("libManchete"), marcos = $("libMarcos");
+
+  if (!(rm > 0) || !desp){
+    corpo.hidden = true; marcos.innerHTML = "";
+    $("libMeta").textContent = "—"; $("libMetaNota").textContent = "";
+    manchete.textContent = !desp ? "Digite quanto você quer ter por mês."
+      : "Com o rendimento abaixo de zero depois dos descontos, nenhum valor se sustenta. Ajuste a taxa.";
+    return;
+  }
+  corpo.hidden = false;
+
+  const meta = desp / rm;
+  const o = { tenho: l.tenho, aporte: l.aporte, cresce: l.cresce / 100, rm, meta };
+  const sim = libSimular({ ...o, meses: 720 });
+  const chegou = sim.chegou;
+  const ajustes = [l.irOn && "imposto", l.infOn && "inflação"].filter(Boolean).join(" e ");
+
+  $("libMeta").textContent = curto(meta);
+  $("libMetaNota").textContent =
+    `Rendendo ${pct1((rm * 100).toFixed(3).replace(/0+$/, ""))}% ao mês${ajustes ? ", já descontando " + ajustes : ""}, ` +
+    `esse valor paga ${brl(desp)} todo mês sem gastar o principal.` + (l.infOn ? " Valores em dinheiro de hoje." : "");
+
+  if (chegou === 0) manchete.innerHTML = `Você já chegou: o que tem investido rende <b>${brl(Math.round(l.tenho * rm))} por mês</b>.`;
+  else if (chegou) manchete.innerHTML = `Investindo ${brl(l.aporte)} por mês${l.cresce ? `, com ${pct1(l.cresce)}% a mais a cada ano,` : ""} você chega lá em <b>${tempo(chegou)}</b>, em ${anoEm(chegou)}.`;
+  else manchete.innerHTML = !l.aporte && !l.tenho ? "Informe quanto você investe por mês."
+    : "Nesse ritmo a meta não chega em 60 anos. Veja nas dicas o que mais encurta o caminho.";
+
+  // marcos: 25%, 50%, 75% e 100% da meta
+  marcos.innerHTML = [25, 50, 75, 100].map(pc => {
+    const m = libSimular({ ...o, meta: meta * pc / 100, meses: 720 }).chegou;
+    const quando = m === 0 ? "já tem" : m ? anoEm(m) : "+60 anos";
+    return `<div class="marco"><div class="pct">${pc}% DA META</div><div class="qd">${quando}</div>
+      <div class="barra"><i style="width:${Math.min(100, l.tenho / (meta * pc / 100) * 100)}%"></i></div>
+      <div class="det">${curto(meta * pc / 100)} · rende ${brl(Math.round(desp * pc / 100))} por mês${m ? " · em " + tempo(m) : ""}</div></div>`;
+  }).join("");
+
+  // horizonte dos gráficos: até o ano em que a meta chega (de 5 a 40 anos)
+  const H = chegou === null ? 30 : Math.min(40, Math.max(5, Math.ceil(chegou / 12)));
+  const anos = sim.anos.slice(0, H);
+  const esteAno = new Date().getFullYear();
+  const rot = anos.map(a => esteAno + a.ano);
+  const ult = anos[anos.length - 1];
+  const linha = (cor, nome, v) => `<tr><td>${cor ? `<i style="background:var(${cor})"></i>` : ""}${nome}</td><td>${v}</td></tr>`;
+
+  barras($("libG1"), {
+    rotulos: rot,
+    series: [ { classe: "b-inv", v: anos.map(a => a.inv) }, { classe: "b-jur", v: anos.map(a => a.juros) } ],
+    ref: { v: meta, txt: "meta " + curto(meta) },
+    fmtY: v => v ? curto(v) : "0",
+    ultimo: curto(ult.saldo),
+    dica: i => { const a = anos[i]; return `<b>${rot[i]}</b> · ano ${a.ano}<table>` +
+      linha("--s-inv", "Investido", brl(Math.round(a.inv))) + linha("--s-jur", "Juros", brl(Math.round(a.juros))) +
+      `<tr class="tot"><td>Total</td><td>${brl(Math.round(a.saldo))}</td></tr></table>`; }
+  });
+
+  const sm = l.sm || 1;
+  const sal = anos.map(a => a.saldo * rm / sm);
+  const fmtSal = v => v.toLocaleString("pt-BR", { maximumFractionDigits: v < 100 ? 1 : 0 });
+  $("libG2Sub").textContent =
+    `Quantos salários mínimos (${brl(sm)}) o rendimento paga por mês, no fim de cada ano. ` +
+    `Sua meta de ${brl(desp)} são ${fmtSal(desp / sm)} salários.`;
+  barras($("libG2"), {
+    rotulos: rot,
+    series: [ { classe: "b-inv", v: sal } ],
+    ref: { v: desp / sm, txt: `meta: ${fmtSal(desp / sm)} salários` },
+    fmtY: fmtSal,
+    ultimo: fmtSal(sal[sal.length - 1]) + " salários",
+    dica: i => `<b>${rot[i]}</b> · ano ${anos[i].ano}<table>` +
+      linha("", "Salários mínimos", fmtSal(sal[i])) + linha("", "Renda por mês", brl(Math.round(anos[i].saldo * rm))) + `</table>`
+  });
+
+  // prazo × aporte
+  const perto = chegou ? [5, 10, 15, 20, 25, 30].reduce((a, b) => Math.abs(b * 12 - chegou) < Math.abs(a * 12 - chegou) ? b : a) : 0;
+  $("libPrazos").innerHTML = [5, 10, 15, 20, 25, 30].map(n => {
+    const ap = libAporteNecessario(o, n * 12);
+    return `<div class="prazo"${n === perto ? ' style="border-color:var(--cor)"' : ""}><div class="a">Em ${n} anos</div>
+      <div class="v">${ap ? brl(Math.round(ap)) : "R$ 0"}</div>
+      <div class="m">${ap ? "por mês" + (l.cresce ? " no 1º ano" : "") : "o que você tem já basta"}</div></div>`;
+  }).join("");
+
+  // dicas calculadas com os números da tela
+  const dicas = [];
+  if (chegou){
+    const menos = libSimular({ ...o, aporte: l.aporte + 100, meta: (desp - 100) / rm, meses: 720 }).chegou;
+    if (desp > 100 && menos !== null && chegou - menos >= 1)
+      dicas.push(["Gaste menos, duas vezes", `Cada <b>R$ 100</b> a menos no custo de vida reduz a meta em <b>${curto(100 / rm)}</b>. Se esses R$ 100 forem para o aporte, você chega <b>${tempo(chegou - menos)}</b> antes.`]);
+    if (chegou > 24){
+      const depois = libAporteNecessario({ ...o, tenho: l.tenho * (1 + rm) ** 12 }, chegou - 12);
+      dicas.push(["Comece agora", `Adiar o começo em 1 ano e chegar na mesma data exige <b>${brl(Math.round(depois))}</b> por mês, em vez de ${brl(l.aporte)}.`]);
+    }
+    if (!l.cresce){
+      const sobe = libSimular({ ...o, cresce: .10, meses: 720 }).chegou;
+      if (sobe && chegou - sobe >= 1)
+        dicas.push(["Aumente o aporte todo ano", `Subir o aporte 10% a cada ano (de ${brl(l.aporte)} para ${brl(Math.round(l.aporte * 1.1))} no ano que vem) encurta o prazo de ${tempo(chegou)} para <b>${tempo(sobe)}</b>.`]);
+    } else {
+      const mais = libSimular({ ...o, aporte: l.aporte * 1.2, meses: 720 }).chegou;
+      if (mais && chegou - mais >= 1)
+        dicas.push(["Um aporte 20% maior", `Com ${brl(Math.round(l.aporte * 1.2))} por mês no lugar de ${brl(l.aporte)}, você chega <b>${tempo(chegou - mais)}</b> antes.`]);
+    }
+    if (sim.virada && sim.virada < chegou)
+      dicas.push(["O ponto de virada", sim.virada <= 1
+        ? `Os juros de um mês já são maiores que o seu aporte. O dinheiro trabalha mais que você.`
+        : `A partir de <b>${anoEm(sim.virada)}</b>, os juros de um mês passam o seu aporte. Daí em diante o dinheiro trabalha mais que você.`]);
+    dicas.push(["Dinheiro extra", `Cada <b>R$ 1.000</b> extra investido hoje (13º, bônus, restituição) vira <b>${brl(Math.round(1000 * (1 + rm) ** chegou))}</b> na data da meta.`]);
+  } else if (chegou === null && l.aporte){
+    dicas.push(["O aporte que fecha a conta", `Para chegar em 30 anos, o aporte precisa ser de <b>${brl(Math.round(libAporteNecessario(o, 360)))}</b> por mês.`]);
+  }
+  if (!l.infOn){
+    const rmReal = libTaxa(true);
+    dicas.push(["Conte com a inflação", rmReal > 0
+      ? `Daqui a anos, ${brl(desp)} compram menos. Com inflação de ${pct1(l.inf)}% ao ano, a meta em dinheiro de hoje é <b>${curto(desp / rmReal)}</b>, não ${curto(meta)}. Marque “Descontar inflação” para simular assim.`
+      : `Com inflação de ${pct1(l.inf)}% ao ano, esse rendimento não ganha da inflação: o dinheiro perde valor mesmo investido.`]);
+  } else {
+    dicas.push(["Corrija o aporte todo ano", `Os valores estão em dinheiro de hoje. Para a conta valer, o aporte de ${brl(l.aporte)} precisa subir junto com a inflação, todo ano.`]);
+  }
+  if (!l.irOn)
+    dicas.push(["Olhe o rendimento líquido", `Se os ${pct1(estado.taxa)}% forem antes do imposto, a meta é maior. Com ${pct1(l.ir)}% de imposto sobre o rendimento, ela sobe para <b>${curto(desp / ((1 + estado.taxa / 100 * (1 - l.ir / 100)) ** (1/12) - 1))}</b>${l.infOn ? " (sem a inflação)" : ""}.`]);
+  $("libDicas").innerHTML = dicas.map(([t, txt]) => `<li><span class="t">${t}</span>${txt}</li>`).join("");
+
+  // tabela
+  $("libTabela").innerHTML = `<thead><tr><th>Ano</th><th>Investido</th><th>Juros</th><th>Total</th><th>Renda por mês</th><th>Salários mínimos</th></tr></thead><tbody>` +
+    anos.map((a, i) => `<tr><td>${rot[i]}</td><td>${brl(Math.round(a.inv))}</td><td>${brl(Math.round(a.juros))}</td><td><b>${brl(Math.round(a.saldo))}</b></td><td>${brl(Math.round(a.saldo * rm))}</td><td>${fmtSal(sal[i])}</td></tr>`).join("") + `</tbody>`;
+}
+
 
 atualizar();
 </script>
